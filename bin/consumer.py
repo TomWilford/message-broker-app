@@ -1,36 +1,32 @@
 import pika
 import sys
-import os
+import json
 
-# Map of binding patterns to named durable queues
-QUEUE_BINDINGS = {
-    'job.image.*': 'queue.image',
-    'job.email.*': 'queue.email',
-}
+EXCHANGE_NAME = 'jobs'
 
-def get_queue_config(pattern: str) -> tuple[str, str]:
-    if pattern not in QUEUE_BINDINGS:
-        print(f"Unknown pattern '{pattern}'. Available: {list(QUEUE_BINDINGS.keys())}")
-        sys.exit(1)
-    return pattern, QUEUE_BINDINGS[pattern]
-
+def get_queue_name(pattern: str) -> str:
+    parts = pattern.split('.')
+    if parts[-1] in ('*', '#') or len(parts) == 2:
+        # "job.*" or "job.#" -> "queue.all"
+        # "job.image.*" -> "queue.image"
+        return 'queue.all' if parts[-1] in ('*', '#') else f"queue.{parts[1]}"
+    return f"queue.{'.'.join(parts[1:])}"
 
 def callback(ch, method, properties, body):
-    import json
     payload = json.loads(body)
     print(f"[{method.routing_key}] Received: {payload}")
     # Do your work here...
     ch.basic_ack(delivery_tag=method.delivery_tag)
 
-
 def main():
-    if len(sys.argv) != 2:
-        print("Usage: python consumer.py <binding_pattern>")
-        print("Example: python consumer.py 'job.image.*'")
+    if len(sys.argv) < 2:
+        print("Usage: python consumer.py <pattern> [pattern2 pattern3 ...]")
+        print("Examples:")
+        print("  python consumer.py 'job.*'")
+        print("  python consumer.py 'job.image.*' 'job.email.*'")
         sys.exit(1)
 
-    pattern = sys.argv[1]
-    binding_pattern, queue_name = get_queue_config(pattern)
+    patterns = sys.argv[1:]
 
     rmq_host = os.getenv('RMQ_URL', 'rabbitmq')
     rmq_port = int(os.getenv('RMQ_PORT', 5672))
@@ -45,23 +41,19 @@ def main():
         virtual_host=rmq_vhost,
         credentials=credentials
     )
-
     connection = pika.BlockingConnection(parameters)
     channel = connection.channel()
-
     channel.exchange_declare(exchange='jobs', exchange_type='topic', durable=True)
-
-    # Declare the named, durable queue — safe to call multiple times
-    channel.queue_declare(queue=queue_name, durable=True)
-    channel.queue_bind(exchange='jobs', queue=queue_name, routing_key=binding_pattern)
-
-    # Only grab one message at a time per worker
     channel.basic_qos(prefetch_count=1)
-    channel.basic_consume(queue=queue_name, on_message_callback=callback)
 
-    print(f"Worker listening on '{queue_name}' (pattern: {binding_pattern})")
-    channel.start_consuming()
+    for pattern in patterns:
+            queue_name = get_queue_name(pattern)
+            channel.queue_declare(queue=queue_name, durable=True)
+            channel.queue_bind(exchange=EXCHANGE_NAME, queue=queue_name, routing_key=pattern)
+            channel.basic_consume(queue=queue_name, on_message_callback=callback)
+            print(f"Listening on '{queue_name}' (pattern: {pattern})")
 
+        channel.start_consuming()
 
-if __name__ == '__main__':
-    main()
+    if __name__ == '__main__':
+        main()
