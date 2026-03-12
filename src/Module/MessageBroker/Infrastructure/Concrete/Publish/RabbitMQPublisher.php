@@ -1,10 +1,10 @@
 <?php
 
-namespace Wilf\MessageBrokerApp\Module\MessageBroker\Concrete\Publish;
+namespace Wilf\MessageBrokerApp\Module\MessageBroker\Infrastructure\Concrete\Publish;
 
-use Wilf\MessageBrokerApp\Module\MessageBroker\Interface\Publisher;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
+use Wilf\MessageBrokerApp\Module\MessageBroker\Domain\RouteKey;
 
 class RabbitMQPublisher
 {
@@ -24,6 +24,16 @@ class RabbitMQPublisher
             true,   // durable
             false   // auto-delete
         );
+
+        $this->declareAllQueues();
+    }
+
+    private function declareAllQueues(): void
+    {
+        foreach (RouteKey::getQueueWithBinding() as $queueName => $bindingKey) {
+            $this->channel->queue_declare($queueName, false, true, false, false);
+            $this->channel->queue_bind($queueName, self::EXCHANGE_NAME, $bindingKey);
+        }
     }
 
     public function publish(array $payload): void

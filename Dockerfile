@@ -12,7 +12,7 @@ RUN a2enmod rewrite headers
 
 RUN echo "PassEnv RMQ_URL RMQ_PORT RMQ_USER RMQ_PASS RMQ_VHOST" >> /etc/apache2/conf-enabled/expose-env.conf
 
-RUN python3 -m pip install --no-cache-dir pika requests --break-system-packages
+RUN python3 -m pip install --no-cache-dir pika requests python-dotenv --break-system-packages
 
 WORKDIR /var/www/html
 
