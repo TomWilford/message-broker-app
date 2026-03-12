@@ -1,0 +1,31 @@
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "8787:80"
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "./:/var/www/html/"
+    networks:
+      - mq_network
+
+  rabbitmq:
+    image: "rabbitmq:3-management"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_VHOST: ${RMQ_VHOST}
+    ports:
+      - "5672:5672"   # RabbitMQ Port
+      - "15672:15672" # Management UI (Login: guest/guest)
+    networks:
+      - mq_network
+
+networks:
+  mq_network:
+    name: mq_network
+    driver: bridge

@@ -1,0 +1,19 @@
+{
+    "name": "wilf/message-broker-app",
+    "autoload": {
+        "psr-4": {
+            "Wilf\\MessageBrokerApp\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "TomWilford",
+            "email": "twilford@equinox-ipms.com"
+        }
+    ],
+    "require": {
+        "leafs/leaf": "^4.4",
+        "php-amqplib/php-amqplib": "^3.7",
+        "vlucas/phpdotenv": "^5.6"
+    }
+}
