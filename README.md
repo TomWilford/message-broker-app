@@ -27,6 +27,8 @@ If there's a job that needs to be prioritised. Add declare all queue/binding ins
 ...and as many specialised worker(s) as you need for the prioritised job.
 
 `docker compose exec app python3 bin/consumer.py "app.v1.image" "app.v1.image.*"`
+`docker compose exec app python3 bin/consumer.py "app.v1.image" "app.v1.image.*"`
+`docker compose exec app python3 bin/consumer.py "app.v1.image" "app.v1.image.*"`
 
 ---
 
@@ -36,7 +38,7 @@ There are existing workers set up for jobs...
 
 `docker compose exec app python3 bin/consumer.py "app.v1.email" "app.v1.email.*" "app.v1.sms" "app.v1.sms.*"`
 
-`docker compose exec app python3 bin/consumer.py "app.v1.images" "app.v1.images.*"`
+`docker compose exec app python3 bin/consumer.py "app.v1.image" "app.v1.image.*"`
 
 ...but the development team adds a new job without telling the systems team. Don't worry. The publisher declares 
 all queues known to the code. The systems team can run this to find all queues with messages, but no consumers:
@@ -51,7 +53,7 @@ Declare all new v2 bindings...
 
 `docker compose exec app python3 bin/consumer.py "app.v2.email" "app.v2.email.*" "app.v2.sms" "app.v2.sms.*"`
 
-`docker compose exec app python3 bin/consumer.py "app.v2.images" "app.v2.images.*"`
+`docker compose exec app python3 bin/consumer.py "app.v2.image" "app.v2.image.*"`
 
 ...create new "all" queue to drain remaining v1 messages...
 
