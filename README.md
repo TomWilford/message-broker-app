@@ -26,7 +26,7 @@ If there's a job that needs to be prioritised. Add declare all queue/binding ins
 
 ...and as many specialised worker(s) as you need for the prioritised job.
 
-`docker compose exec app python3 bin/consumer.py "app.v1.images" "app.v1.images.*"`
+`docker compose exec app python3 bin/consumer.py "app.v1.image" "app.v1.image.*"`
 
 ---
 
